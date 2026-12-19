@@ -23,12 +23,17 @@ A puzzle key entry whose letter has a guess SHALL have a grey background. An ent
 - **THEN** the `B` entry is grey and the `C` entry is not
 
 ### Requirement: The selected entry is marked
-The puzzle key entry for the selected letter SHALL have a red border and show `?` in place of its guess. Other entries SHALL have no visible border.
+The puzzle key entry for the selected letter SHALL have a blue border and show `?` in place of its guess. Other entries SHALL have no visible border. The selected entry SHALL keep its background (grey, red, or none).
 
 #### Scenario: Selected letter
 - **GIVEN** `b` has guess `y`
 - **WHEN** the user types `b`
-- **THEN** the `B` entry reads `B=?` with a red border
+- **THEN** the `B` entry reads `B=?` with a blue border
+
+#### Scenario: Selected letter with a duplicate guess
+- **GIVEN** `a` and `b` both have guess `x`
+- **WHEN** the user types `b`
+- **THEN** the `B` entry reads `B=?` with a blue border and a red background
 
 ### Requirement: Duplicate guesses are flagged
 When two or more cipher letters share a duplicate guess, each of their puzzle key entries SHALL have a red background in place of grey. The flag SHALL go away as soon as the guesses differ.
