@@ -8,6 +8,7 @@ interface WordProps {
   word: string;
   puzzleKey: PuzzleKey;
   selectedLetter: string | null;
+  duplicateGuesses: Set<string>;
 }
 
 export const Word = ({
@@ -15,9 +16,10 @@ export const Word = ({
   word,
   puzzleKey,
   selectedLetter,
+  duplicateGuesses,
 }: WordProps) => {
   const pairs = word.split('').map((letter, i) => (
-    <Pair key={i} letter={letter} solution={isLetter(letter) ? puzzleKey[letter] ?? ' ' : letter} selected={letter === selectedLetter} />
+    <Pair key={i} letter={letter} solution={isLetter(letter) ? puzzleKey[letter] ?? ' ' : letter} selected={letter === selectedLetter} duplicate={duplicateGuesses.has(letter)} />
   ));
 
   return (

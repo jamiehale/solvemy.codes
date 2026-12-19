@@ -49,33 +49,40 @@ test('non-letters pass through', async ({ page }) => {
   expect(await readPairs(page)).toEqual([['a', ''], ['b', ''], ['.', '.']]);
 });
 
-test.describe('pairs of the selected letter are marked', () => {
-  const black = 'rgb(0, 0, 0)';
-  const cipherBoxes = (page: Parameters<typeof words>[0]) => page.getByTestId('cipher');
-  const cipherBackgrounds = (page: Parameters<typeof words>[0]) =>
-    cipherBoxes(page).evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
-  const cipherBorders = (page: Parameters<typeof words>[0]) =>
-    cipherBoxes(page).evaluateAll((els) => els.map((el) => getComputedStyle(el).borderTopColor));
+const black = 'rgb(0, 0, 0)';
+const cipherBoxes = (page: Parameters<typeof words>[0]) => page.getByTestId('cipher');
+const cipherBackgrounds = (page: Parameters<typeof words>[0]) =>
+  cipherBoxes(page).evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+const cipherBorders = (page: Parameters<typeof words>[0]) =>
+  cipherBoxes(page).evaluateAll((els) => els.map((el) => getComputedStyle(el).borderTopColor));
 
+test.describe('pairs of the selected letter are marked', () => {
   test('select by keyboard', async ({ page }) => {
     await solve(page, { cipher: 'aba', clues: {} });
     await type(page, 'a');
-    const red = await themeColor(page, 'red-200');
-    expect(await cipherBackgrounds(page)).toEqual([red, transparent, red]);
+    const blue = await themeColor(page, 'blue-200');
+    expect(await cipherBackgrounds(page)).toEqual([blue, transparent, blue]);
     expect(await cipherBorders(page)).toEqual([black, black, black]);
   });
 
   test('select by clicking the puzzle key panel', async ({ page }) => {
     await solve(page, { cipher: 'ab', clues: {} });
     await puzzleKeyEntry(page, 'b').click();
-    expect(await cipherBackgrounds(page)).toEqual([transparent, await themeColor(page, 'red-200')]);
+    expect(await cipherBackgrounds(page)).toEqual([transparent, await themeColor(page, 'blue-200')]);
   });
 
   test('guess row unchanged', async ({ page }) => {
     await solve(page, { cipher: 'ab', clues: { a: 'x' } });
     await type(page, 'a');
-    expect(await cipherBackgrounds(page)).toEqual([await themeColor(page, 'red-200'), transparent]);
+    expect(await cipherBackgrounds(page)).toEqual([await themeColor(page, 'blue-200'), transparent]);
     expect(await readPairs(page)).toEqual([['a', 'x'], ['b', '']]);
+  });
+
+  test('selected letter with a duplicate guess', async ({ page }) => {
+    await solve(page, { cipher: 'ab', clues: { a: 'x' } });
+    await type(page, 'bx');
+    await type(page, 'a');
+    expect(await cipherBackgrounds(page)).toEqual([await themeColor(page, 'blue-200'), await themeColor(page, 'red-200')]);
   });
 
   test('setting a guess clears the mark', async ({ page }) => {
@@ -95,6 +102,39 @@ test.describe('pairs of the selected letter are marked', () => {
     await solve(page, { cipher: 'ab', clues: {} });
     await type(page, 'z');
     expect(await cipherBackgrounds(page)).toEqual([transparent, transparent]);
+  });
+});
+
+test.describe('pairs with a duplicate guess are flagged', () => {
+  test('two letters with one guess', async ({ page }) => {
+    await solve(page, { cipher: 'abca', clues: { a: 'x' } });
+    await type(page, 'bx');
+    const red = await themeColor(page, 'red-200');
+    expect(await cipherBackgrounds(page)).toEqual([red, red, transparent, red]);
+    expect(await cipherBorders(page)).toEqual([black, black, black, black]);
+  });
+
+  test('other guesses stay grey', async ({ page }) => {
+    await solve(page, { cipher: 'abc', clues: { a: 'x' } });
+    await type(page, 'cy');
+    await type(page, 'bx');
+    const red = await themeColor(page, 'red-200');
+    expect(await cipherBackgrounds(page)).toEqual([red, red, await themeColor(page, 'gray-200')]);
+  });
+
+  test('duplicate resolved', async ({ page }) => {
+    await solve(page, { cipher: 'ab', clues: { a: 'x' } });
+    await type(page, 'bx');
+    expect(await cipherBackgrounds(page)).toEqual([await themeColor(page, 'red-200'), await themeColor(page, 'red-200')]);
+    await type(page, 'by');
+    const gray = await themeColor(page, 'gray-200');
+    expect(await cipherBackgrounds(page)).toEqual([gray, gray]);
+  });
+
+  test('duplicate letter not in the cipher', async ({ page }) => {
+    await solve(page, { cipher: 'ab', clues: { a: 'x' } });
+    await type(page, 'zx');
+    expect(await cipherBackgrounds(page)).toEqual([await themeColor(page, 'red-200'), transparent]);
   });
 });
 

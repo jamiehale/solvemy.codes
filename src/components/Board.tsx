@@ -5,17 +5,19 @@ interface BoardProps {
   puzzle: string;
   puzzleKey: PuzzleKey;
   selectedLetter: string | null;
+  duplicateGuesses: Set<string>;
 }
 
 export const Board = ({
   puzzle,
   puzzleKey,
   selectedLetter,
+  duplicateGuesses,
 }: BoardProps) => {
   const puzzleWords = puzzle.split(' ');
 
   const words = puzzleWords.map((word, i) => (
-    <Word key={i} word={word} puzzleKey={puzzleKey} selectedLetter={selectedLetter} />
+    <Word key={i} word={word} puzzleKey={puzzleKey} selectedLetter={selectedLetter} duplicateGuesses={duplicateGuesses} />
   ));
 
   return (

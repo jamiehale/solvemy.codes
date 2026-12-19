@@ -25,7 +25,7 @@ export const PuzzleKeyPanel = ({
         <button key={l} type="button" data-puzzle-key-entry={l} className="cursor-pointer" onClick={() => onClick(l)}>
           <Stack
             horizontal
-            className={`border-2 ${selectedLetter === l ? "border-red-400" : "border-transparent"} ${puzzleKey[l] && "bg-gray-200"} ${duplicateGuesses.has(l) && "bg-red-200"}`}
+            className={`border-2 ${selectedLetter === l ? "border-blue-400" : "border-transparent"} ${puzzleKey[l] && "bg-gray-200"} ${duplicateGuesses.has(l) && "bg-red-200"}`}
           >
             <Letter>{l}</Letter>=
             {selectedLetter === l ? (
