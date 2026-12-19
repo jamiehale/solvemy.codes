@@ -30,8 +30,17 @@ test('the selected entry is marked', async ({ page }) => {
   await type(page, 'by');
   await type(page, 'b');
   expect(await puzzleKeyText(page, 'b')).toBe('b=?');
-  expect(await puzzleKeyBorder(page, 'b')).toBe(await themeColor(page, 'red-400'));
+  expect(await puzzleKeyBorder(page, 'b')).toBe(await themeColor(page, 'blue-400'));
   expect(await puzzleKeyBorder(page, 'c')).toBe(transparent);
+});
+
+test('the selected entry keeps its duplicate guess background', async ({ page }) => {
+  await solve(page, { cipher: 'abc', clues: { a: 'x' } });
+  await type(page, 'bx');
+  await type(page, 'b');
+  expect(await puzzleKeyText(page, 'b')).toBe('b=?');
+  expect(await puzzleKeyBorder(page, 'b')).toBe(await themeColor(page, 'blue-400'));
+  expect(await puzzleKeyBackground(page, 'b')).toBe(await themeColor(page, 'red-200'));
 });
 
 test.describe('duplicate guesses are flagged', () => {

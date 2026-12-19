@@ -95,7 +95,7 @@ export const puzzleKeyBorder = (page: Page, letter: string) =>
 
 export const transparent = 'rgba(0, 0, 0, 0)';
 
-export const themeColor = (page: Page, name: 'gray-200' | 'red-200' | 'red-400') =>
+export const themeColor = (page: Page, name: 'gray-200' | 'red-200' | 'blue-200' | 'blue-400') =>
   page.evaluate((n) => {
     const probe = document.createElement('div');
     probe.style.backgroundColor = `var(--color-${n})`;
